@@ -14,7 +14,10 @@ import time
 from test_framework.blocktools import DIFF_1_N_BITS, SIGNET_HEADER
 from test_framework.key import ECKey
 from test_framework.script_util import CScript, key_to_p2wpkh_script
-from test_framework.test_framework import BitcoinTestFramework
+from test_framework.test_framework import (
+    BitcoinTestFramework,
+    SkipTest,
+)
 from test_framework.util import (
     assert_equal,
     wallet_importprivkey,
@@ -56,6 +59,7 @@ class SignetMinerTest(BitcoinTestFramework):
         ]
 
     def skip_test_if_missing_module(self):
+        raise SkipTest("Vertcoin uses Verthash/Scrypt PoW (verthash.dat), whereas contrib/signet/miner uses vertcoin-util grind (SHA-256d).")
         self.skip_if_no_cli()
         self.skip_if_no_wallet()
         self.skip_if_no_bitcoin_util()

@@ -148,6 +148,7 @@ class CompactBlocksTest(BitcoinTestFramework):
         self.num_nodes = 1
         self.extra_args = [[
             "-acceptnonstdtxn=1",
+            "-minrelaytxfee=0.000001",
         ]]
         self.utxos = []
 

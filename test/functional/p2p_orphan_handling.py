@@ -59,7 +59,7 @@ def cleanup(func):
         self.wait_until(lambda: len(self.nodes[0].getorphantxs()) == 0)
         assert_equal(0, len(self.nodes[0].getrawmempool()))
 
-        self.restart_node(0, extra_args=["-persistmempool=0"])
+        self.restart_node(0, extra_args=["-persistmempool=0", "-minrelaytxfee=0.000001"])
         # Allow use of bumpmocktime again
         self.nodes[0].setmocktime(int(time.time()))
         self.wallet.rescan_utxos(include_mempool=True)
@@ -122,7 +122,7 @@ class PeerTxRelayer(P2PTxInvStore):
 class OrphanHandlingTest(BitcoinTestFramework):
     def set_test_params(self):
         self.num_nodes = 1
-        self.extra_args = [[]]
+        self.extra_args = [["-minrelaytxfee=0.000001"]]
 
     def create_parent_and_child(self):
         """Create package with 1 parent and 1 child, normal fees (no cpfp)."""

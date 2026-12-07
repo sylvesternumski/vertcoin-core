@@ -76,7 +76,7 @@ class PackageRelayTest(BitcoinTestFramework):
         self.setup_clean_chain = True
         self.num_nodes = 1
         self.extra_args = [[
-            "-maxmempool=5","-inboundrelaypercent=100"
+            "-maxmempool=5", "-inboundrelaypercent=100", "-minrelaytxfee=0.000001"
         ]]
 
     def create_tx_below_mempoolminfee(self, wallet, utxo_to_spend=None):
@@ -84,9 +84,10 @@ class PackageRelayTest(BitcoinTestFramework):
         self.sequence so that subsequent calls to this function result in unique transactions."""
 
         self.sequence -= 1
-        assert_greater_than(self.nodes[0].getmempoolinfo()["mempoolminfee"], Decimal(DEFAULT_MIN_RELAY_TX_FEE) / COIN)
+        relayfee = self.nodes[0].getnetworkinfo()["relayfee"]
+        assert_greater_than(self.nodes[0].getmempoolinfo()["mempoolminfee"], relayfee)
 
-        return wallet.create_self_transfer(fee_rate=Decimal(DEFAULT_MIN_RELAY_TX_FEE) / COIN, sequence=self.sequence, utxo_to_spend=utxo_to_spend, confirmed_only=True)
+        return wallet.create_self_transfer(fee_rate=relayfee, sequence=self.sequence, utxo_to_spend=utxo_to_spend, confirmed_only=True)
 
     @cleanup
     def test_basic_child_then_parent(self):

@@ -617,6 +617,7 @@ class FullBlockTest(BitcoinTestFramework):
         height = self.block_heights[self.tip.hash_int] + 1
         coinbase = create_coinbase(height, self.coinbase_pubkey)
         b44 = CBlock()
+        b44.nVersion = 0x20000000
         b44.nTime = self.tip.nTime + 1
         b44.hashPrevBlock = self.tip.hash_int
         b44.nBits = REGTEST_N_BITS
@@ -633,6 +634,7 @@ class FullBlockTest(BitcoinTestFramework):
         self.log.info("Reject a block with a non-coinbase as the first tx")
         non_coinbase = self.create_tx(out[15], 0, 1)
         b45 = CBlock()
+        b45.nVersion = 0x20000000
         b45.nTime = self.tip.nTime + 1
         b45.hashPrevBlock = self.tip.hash_int
         b45.nBits = REGTEST_N_BITS
@@ -647,6 +649,7 @@ class FullBlockTest(BitcoinTestFramework):
         self.log.info("Reject a block with no transactions")
         self.move_tip(44)
         b46 = CBlock()
+        b46.nVersion = 0x20000000
         b46.nTime = b44.nTime + 1
         b46.hashPrevBlock = b44.hash_int
         b46.nBits = REGTEST_N_BITS
@@ -663,7 +666,7 @@ class FullBlockTest(BitcoinTestFramework):
         self.move_tip(44)
         b47 = self.next_block(47)
         target = uint256_from_compact(b47.nBits)
-        while b47.hash_int <= target:
+        while b47._verthash_int() <= target:
             # Rehash nonces until an invalid too-high-hash block is found.
             b47.nNonce += 1
         self.send_blocks([b47], False, force_send=True, reject_reason='high-hash', reconnect=True)
@@ -1359,7 +1362,7 @@ class FullBlockTest(BitcoinTestFramework):
         self.sign_tx(tx, spend_tx)
         return tx
 
-    def next_block(self, number, spend=None, additional_coinbase_value=0, *, script=None, version=4, additional_output_scripts=None):
+    def next_block(self, number, spend=None, additional_coinbase_value=0, *, script=None, version=0x20000000, additional_output_scripts=None):
         if script is None:
             script = CScript([OP_TRUE])
         if additional_output_scripts is None:

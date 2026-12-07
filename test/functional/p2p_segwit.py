@@ -219,8 +219,8 @@ class SegWitTest(BitcoinTestFramework):
             # -par=1 should not affect validation outcome or logging/reported failures. It is kept
             # here to exercise the code path still (as it is distinct for multithread script
             # validation).
-            ["-acceptnonstdtxn=1", f"-testactivationheight=segwit@{SEGWIT_HEIGHT}", "-par=1"],
-            ["-acceptnonstdtxn=0", f"-testactivationheight=segwit@{SEGWIT_HEIGHT}"],
+            ["-acceptnonstdtxn=1", f"-testactivationheight=segwit@{SEGWIT_HEIGHT}", "-par=1", "-minrelaytxfee=0.000001"],
+            ["-acceptnonstdtxn=0", f"-testactivationheight=segwit@{SEGWIT_HEIGHT}", "-minrelaytxfee=0.000001"],
         ]
 
     # Helper functions

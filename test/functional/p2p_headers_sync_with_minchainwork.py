@@ -85,7 +85,7 @@ class RejectLowDifficultyHeadersTest(BitcoinTestFramework):
             assert_equal(len(chaintips), 1)
             assert {
                 'height': 0,
-                'hash': '0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206',
+                'hash': '2399c0b047ebbbd1650d66867206c97317027b1a1932bc6fc17ce833dc4a85ce',
                 'branchlen': 0,
                 'status': 'active',
             } in chaintips
@@ -100,7 +100,7 @@ class RejectLowDifficultyHeadersTest(BitcoinTestFramework):
 
         assert {
             'height': 0,
-            'hash': '0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206',
+            'hash': '2399c0b047ebbbd1650d66867206c97317027b1a1932bc6fc17ce833dc4a85ce',
             'branchlen': 0,
             'status': 'active',
         } in self.nodes[2].getchaintips()
@@ -111,7 +111,11 @@ class RejectLowDifficultyHeadersTest(BitcoinTestFramework):
         check_node3_chaintips(2, self.nodes[0].getbestblockhash(), NODE1_BLOCKS_REQUIRED)
 
         self.log.info("Generate long chain for node0/node1/node3")
-        self.generate(self.nodes[0], NODE2_BLOCKS_REQUIRED-self.nodes[0].getblockcount(), sync_fun=self.no_op)
+        remaining = NODE2_BLOCKS_REQUIRED - self.nodes[0].getblockcount()
+        while remaining > 0:
+            step = min(500, remaining)
+            self.generate(self.nodes[0], step, sync_fun=self.no_op)
+            remaining -= step
 
         self.log.info("Verify that node2 and node3 will sync the chain when it gets long enough")
         self.sync_blocks()
@@ -169,8 +173,11 @@ class RejectLowDifficultyHeadersTest(BitcoinTestFramework):
         # received headers during a sync are fully between locator entries.
         BLOCKS_TO_MINE = 4110
 
-        self.generate(self.nodes[0], BLOCKS_TO_MINE, sync_fun=self.no_op)
-        self.generate(self.nodes[1], BLOCKS_TO_MINE+2, sync_fun=self.no_op)
+        for _ in range(10):
+            self.generate(self.nodes[0], BLOCKS_TO_MINE // 10, sync_fun=self.no_op)
+        for _ in range(10):
+            self.generate(self.nodes[1], BLOCKS_TO_MINE // 10, sync_fun=self.no_op)
+        self.generate(self.nodes[1], 2, sync_fun=self.no_op)
 
         self.reconnect_all()
 

@@ -105,7 +105,7 @@ class BIP66Test(BitcoinTestFramework):
             peer.sync_with_ping()
 
         self.log.info("Test that transactions with non-DER signatures cannot appear in a block")
-        block.nVersion = 4
+        block.nVersion = 0x20000000
 
         coin_txid = self.coinbase_txids[1]
         spendtx = self.create_tx(coin_txid)

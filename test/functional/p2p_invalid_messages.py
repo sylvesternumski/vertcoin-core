@@ -8,6 +8,7 @@ import random
 import time
 
 from test_framework.messages import (
+    CBlock,
     CBlockHeader,
     CInv,
     MAX_HEADERS_RESULTS,
@@ -21,6 +22,7 @@ from test_framework.messages import (
     msg_ping,
     msg_version,
     ser_string,
+    uint256_from_compact,
 )
 from test_framework.p2p import (
     P2PDataStore,
@@ -285,10 +287,12 @@ class InvalidMessagesTest(BitcoinTestFramework):
         # send valid headers message first
         assert_equal(self.nodes[0].getblockchaininfo()['headers'], 0)
         blockheader = CBlockHeader()
+        blockheader.nVersion = 0x20000000
         blockheader.hashPrevBlock = int(blockheader_tip_hash, 16)
         blockheader.nTime = int(time.time())
         blockheader.nBits = blockheader_tip.nBits
-        while not blockheader.hash_hex.startswith('0'):
+        target = uint256_from_compact(blockheader.nBits)
+        while CBlock._verthash_int(blockheader) > target:
             blockheader.nNonce += 1
         peer = self.nodes[0].add_p2p_connection(P2PInterface())
         peer.send_and_ping(msg_headers([blockheader]))
@@ -298,7 +302,7 @@ class InvalidMessagesTest(BitcoinTestFramework):
         assert_equal(chaintips[0]['hash'], blockheader.hash_hex)
 
         # invalidate PoW
-        while not blockheader.hash_hex.startswith('f'):
+        while CBlock._verthash_int(blockheader) <= target:
             blockheader.nNonce += 1
         with self.nodes[0].assert_debug_log(['Misbehaving', 'header with invalid proof of work']):
             peer.send_without_ping(msg_headers([blockheader]))

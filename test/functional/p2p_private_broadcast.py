@@ -237,9 +237,9 @@ class P2PPrivateBroadcast(BitcoinTestFramework):
         far_observer = tx_receiver.add_p2p_connection(P2PInterface())
 
         self.log.info("Test getprivatebroadcastinfo and abortprivatebroadcast fails if the node is running without -privatebroadcast set")
-        assert_raises_rpc_error(-32601, "Private broadcast is not enabled. Ensure you're running Bitcoin Core with -privatebroadcast=1.",
+        assert_raises_rpc_error(-32601, "Private broadcast is not enabled. Ensure you're running Vertcoin Core with -privatebroadcast=1.",
             tx_receiver.getprivatebroadcastinfo)
-        assert_raises_rpc_error(-32601, "Private broadcast is not enabled. Ensure you're running Bitcoin Core with -privatebroadcast=1.",
+        assert_raises_rpc_error(-32601, "Private broadcast is not enabled. Ensure you're running Vertcoin Core with -privatebroadcast=1.",
             tx_receiver.abortprivatebroadcast, "00" * 32)
 
         self.fill_node_addrman(node_index=0, address_types_to_add=[CAddress.NET_IPV4, CAddress.NET_IPV6, CAddress.NET_TORV3, CAddress.NET_I2P, CAddress.NET_CJDNS])
@@ -354,8 +354,8 @@ class P2PPrivateBroadcast(BitcoinTestFramework):
 
         self.log.info("Sending a pair of transactions with the same txid but different valid wtxids via RPC")
         parent = wallet.create_self_transfer()["tx"]
-        parent_amount = parent.vout[0].nValue - 10000
-        child_amount = parent_amount - 10000
+        parent_amount = parent.vout[0].nValue - 20000
+        child_amount = parent_amount - 20000
         siblings_parent, sibling1, sibling2 = build_malleated_tx_package(
             parent=parent,
             rebalance_parent_output_amount=parent_amount,

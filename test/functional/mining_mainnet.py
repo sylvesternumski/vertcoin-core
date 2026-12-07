@@ -14,7 +14,10 @@ order to maximally raise the difficulty. Verify this using the getmininginfo RPC
 
 """
 
-from test_framework.test_framework import BitcoinTestFramework
+from test_framework.test_framework import (
+    BitcoinTestFramework,
+    SkipTest,
+)
 from test_framework.util import (
     assert_equal,
 )
@@ -45,6 +48,9 @@ class MiningMainnetTest(BitcoinTestFramework):
         self.num_nodes = 1
         self.setup_clean_chain = True
         self.chain = "" # main
+
+    def skip_test_if_missing_module(self):
+        raise SkipTest("Vertcoin mainnet uses Scrypt/KGW/Verthash (verthash.dat) and 840000 halving interval, not Bitcoin SHA-256d mainnet_alt.json.")
 
     def add_options(self, parser):
         parser.add_argument(

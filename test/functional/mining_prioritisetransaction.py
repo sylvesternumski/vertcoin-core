@@ -28,6 +28,7 @@ class PrioritiseTransactionTest(BitcoinTestFramework):
         self.num_nodes = 1
         self.extra_args = [[
             "-printpriority=1",
+            "-minrelaytxfee=0.00001",
         ]] * self.num_nodes
         self.supports_cli = False
 
