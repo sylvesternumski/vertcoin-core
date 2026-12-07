@@ -5076,6 +5076,7 @@ static bool VerifyStoredBlockIndex(const node::BlockManager& blockman, const std
     std::atomic<const CBlockIndex*> invalid{nullptr};
     ForEachRangeParallel(to_check.size(), [&](size_t begin, size_t end) {
         for (size_t i{begin}; i < end && !interrupt && !invalid; ++i) {
+            if (to_check[i]->nHeight == 0) continue; // Genesis hash is already verified in LoadGenesisBlock
             if (!CheckProofOfWork(to_check[i]->GetBlockPoWHash(), to_check[i]->nBits, params.GetConsensus())) invalid = to_check[i];
         }
     });
