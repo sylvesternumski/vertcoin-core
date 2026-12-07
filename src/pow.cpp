@@ -33,6 +33,10 @@ unsigned int GetNextWorkRequired(const CBlockIndex* pindexLast, const CBlockHead
 
     const int nHeight = pindexLast->nHeight + 1;
 
+    if (params.fPowNoRetargeting) {
+        return pindexLast->nBits;
+    }
+
     if(Params().GetChainType() == ChainType::MAIN) {
         if(nHeight < 26754) {
             return GetNextWorkRequired_Bitcoin(pindexLast, pblock, params);
