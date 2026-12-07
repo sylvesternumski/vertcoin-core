@@ -35,9 +35,9 @@ class GetTxSpendingPrevoutTest(BitcoinTestFramework):
         self.num_nodes = 3
         self.noban_tx_relay = True
         self.extra_args = [
-            ["-txospenderindex"],
-            ["-txospenderindex"],
-            [],
+            ["-txospenderindex", "-minrelaytxfee=0.00001"],
+            ["-txospenderindex", "-minrelaytxfee=0.00001"],
+            ["-minrelaytxfee=0.00001"],
         ]
 
     def run_test(self):
@@ -189,7 +189,7 @@ class GetTxSpendingPrevoutTest(BitcoinTestFramework):
         for node in self.nodes:
             node.invalidateblock(blockhash)
 
-        tx3 = create_tx(utxos_to_spend=[reorg_cancel_utxo], num_outputs=2, fee_per_output=2000)
+        tx3 = create_tx(utxos_to_spend=[reorg_cancel_utxo], num_outputs=2, fee_per_output=25000)
         node0_mempool = node0.getrawmempool()
         assert tx3["txid"] in node0_mempool
         assert tx1["txid"] not in node0_mempool

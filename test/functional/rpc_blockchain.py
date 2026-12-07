@@ -73,6 +73,7 @@ class BlockchainTest(BitcoinTestFramework):
     def set_test_params(self):
         self.setup_clean_chain = True
         self.num_nodes = 1
+        self.extra_args = [["-minrelaytxfee=0.00001"]]
         self.supports_cli = False
 
     def run_test(self):
@@ -237,10 +238,11 @@ class BlockchainTest(BitcoinTestFramework):
                         'period': 144,
                         'threshold': 108,
                         'elapsed': height - 143,
-                        'count': height - 143,
-                        'possible': True,
+                        # Vertcoin's VERSIONBITS_TOP_MASK (0xF0000000) covers bit 28, so testdummy never signals.
+                        'count': 0,
+                        'possible': (height - 143) <= 36,
                     },
-                    'signalling': '#'*(height-143),
+                    'signalling': '-' * (height - 143),
                 },
                 'active': False
             },
@@ -267,7 +269,7 @@ class BlockchainTest(BitcoinTestFramework):
         # block just prior to lock in
         self.generate(self.wallet, 287 - gbci207["blocks"])
         gbci287 = self.nodes[0].getblockchaininfo()
-        self.check_signalling_deploymentinfo_result(self.nodes[0].getdeploymentinfo(), gbci287["blocks"], gbci287["bestblockhash"], "locked_in")
+        self.check_signalling_deploymentinfo_result(self.nodes[0].getdeploymentinfo(), gbci287["blocks"], gbci287["bestblockhash"], "started")
 
         # calling with an explicit hash works
         self.check_signalling_deploymentinfo_result(self.nodes[0].getdeploymentinfo(gbci207["bestblockhash"]), gbci207["blocks"], gbci207["bestblockhash"], "started")

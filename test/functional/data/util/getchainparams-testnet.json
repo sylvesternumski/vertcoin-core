@@ -1,25 +1,22 @@
 {
   "chain": "test",
   "test_chain": true,
-  "genesis": "000000000933ea01ad0ee984209779baaec3ced90fa3f408719526f8d77f4943",
-  "subsidy_halving_interval": 210000,
+  "genesis": "cee8f24feb7a64c8f07916976aa4855decac79b6741a8ec2e32e2747497ad2c9",
+  "subsidy_halving_interval": 840000,
   "pow": {
-    "limit": "00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-    "target_spacing": 600,
+    "limit": "7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "target_spacing": 150,
     "difficulty_retarget_interval": 2016,
     "mindiff_blocks": "yes"
   },
   "net": {
-    "default_port": 18333,
-    "magic": "0b110907",
+    "default_port": 15889,
+    "magic": "76657274",
     "dns_seeds": [
-      "testnet-seed.bitcoin.jonasschnelli.ch.",
-      "seed.tbtc.petertodd.net.",
-      "testnet-seed.bluematt.me.",
-      "seed.testnet.achownodes.xyz."
+      "tvtcseed.javerity.com"
     ]
   },
   "addresses": {
-    "bech32_hrp": "tb"
+    "bech32_hrp": "tvtc"
   }
 }

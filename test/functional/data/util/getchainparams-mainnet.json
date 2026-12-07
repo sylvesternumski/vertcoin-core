@@ -1,28 +1,26 @@
 {
   "chain": "main",
   "test_chain": false,
-  "genesis": "000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f",
-  "subsidy_halving_interval": 210000,
+  "genesis": "4d96a915f49d40b1e5c2844d1ee2dccb90013a990ccea12c492d22110489f0c4",
+  "subsidy_halving_interval": 840000,
   "pow": {
-    "limit": "00000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-    "target_spacing": 600,
+    "limit": "0007ffffffffffffffffffffffffffffffffffffffffffffffffffffffffff80",
+    "target_spacing": 150,
     "difficulty_retarget_interval": 2016,
     "mindiff_blocks": "no"
   },
   "net": {
-    "default_port": 8333,
-    "magic": "f9beb4d9",
+    "default_port": 5889,
+    "magic": "fabfb5da",
     "dns_seeds": [
-      "dnsseed.bluematt.me.",
-      "seed.bitcoin.jonasschnelli.ch.",
-      "seed.btc.petertodd.net.",
-      "seed.bitcoin.sprovoost.nl.",
-      "dnsseed.emzy.de.",
-      "seed.bitcoin.wiz.biz.",
-      "seed.mainnet.achownodes.xyz."
+      "useast1.vtconline.org",
+      "vtc.gertjaap.org",
+      "vert.idzstad.pl",
+      "vtcseed.javerity.com",
+      "dnsseed.vertcoin.cc"
     ]
   },
   "addresses": {
-    "bech32_hrp": "bc"
+    "bech32_hrp": "vtc"
   }
 }

@@ -175,8 +175,8 @@ class CoinStatsIndexTest(BitcoinTestFramework):
             assert_equal(res6['block_info'], {
                 'unspendable': Decimal('20.99000000'),
                 'prevout_spent': 71,
-                'new_outputs_ex_coinbase': Decimal('49.99999000'),
-                'coinbase': Decimal('50.01001000'),
+                'new_outputs_ex_coinbase': Decimal('49.99975000'),
+                'coinbase': Decimal('50.01025000'),
                 'unspendables': {
                     'genesis_block': 0,
                     'bip30': 0,

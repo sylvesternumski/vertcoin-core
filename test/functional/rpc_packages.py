@@ -35,6 +35,7 @@ MAX_PACKAGE_COUNT = 25
 class RPCPackagesTest(BitcoinTestFramework):
     def set_test_params(self):
         self.num_nodes = 1
+        self.extra_args = [["-minrelaytxfee=0.000001", "-incrementalrelayfee=0.000001"]]
         self.setup_clean_chain = True
         # whitelist peers to speed up tx relay / mempool sync
         self.noban_tx_relay = True
@@ -458,6 +459,8 @@ class RPCPackagesTest(BitcoinTestFramework):
         self.restart_node(0, extra_args=[
             "-maxmempool=5",
             "-persistmempool=0",
+            "-minrelaytxfee=0.000001",
+            "-incrementalrelayfee=0.000001",
         ])
         self.wallet.rescan_utxos()
 
@@ -485,7 +488,7 @@ class RPCPackagesTest(BitcoinTestFramework):
         assert child["txid"] not in node.getrawmempool()
 
         # Reset maxmempool, reset dynamic mempool minimum feerate, and empty mempool.
-        self.restart_node(0)
+        self.restart_node(0, extra_args=["-minrelaytxfee=0.000001", "-incrementalrelayfee=0.000001"])
         self.wallet.rescan_utxos()
 
         assert_equal(node.getrawmempool(), [])

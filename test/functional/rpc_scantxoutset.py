@@ -44,18 +44,18 @@ class ScantxoutsetTest(BitcoinTestFramework):
         self.sendtodestination(spk_BECH32, 0.004)
 
         #send to child keys of tprv8ZgxMBicQKsPd7Uf69XL1XwhmjHopUGep8GuEiJDZmbQz6o58LninorQAfcKZWARbtRtfnLcJ5MQ2AtHcQJCCRUcMRvmDUjyEmNUWwx8UbK
-        self.sendtodestination("mkHV1C6JLheLoUSSZYk7x3FH5tnx9bu7yc", 0.008)  # (m/0'/0'/0')
-        self.sendtodestination("mipUSRmJAj2KrjSvsPQtnP8ynUon7FhpCR", 0.016)  # (m/0'/0'/1')
-        self.sendtodestination("n37dAGe6Mq1HGM9t4b6rFEEsDGq7Fcgfqg", 0.032)  # (m/0'/0'/1500')
-        self.sendtodestination("mqS9Rpg8nNLAzxFExsgFLCnzHBsoQ3PRM6", 0.064)  # (m/0'/0'/0)
-        self.sendtodestination("mnTg5gVWr3rbhHaKjJv7EEEc76ZqHgSj4S", 0.128)  # (m/0'/0'/1)
-        self.sendtodestination("mketCd6B9U9Uee1iCsppDJJBHfvi6U6ukC", 0.256)  # (m/0'/0'/1500)
-        self.sendtodestination("mj8zFzrbBcdaWXowCQ1oPZ4qioBVzLzAp7", 0.512)  # (m/1/1/0')
-        self.sendtodestination("mfnKpKQEftniaoE1iXuMMePQU3PUpcNisA", 1.024)  # (m/1/1/1')
-        self.sendtodestination("mou6cB1kaP1nNJM1sryW6YRwnd4shTbXYQ", 2.048)  # (m/1/1/1500')
-        self.sendtodestination("mtfUoUax9L4tzXARpw1oTGxWyoogp52KhJ", 4.096)  # (m/1/1/0)
-        self.sendtodestination("mxp7w7j8S1Aq6L8StS2PqVvtt4HGxXEvdy", 8.192)  # (m/1/1/1)
-        self.sendtodestination("mpQ8rokAhp1TAtJQR6F6TaUmjAWkAWYYBq", 16.384)  # (m/1/1/1500)
+        self.sendtodestination("WrnAaB4e52VvYSHEf2RL1QBAoEG3ruc1zv", 0.008)  # (m/0'/0'/0')
+        self.sendtodestination("WqKA1Qjdu3subhHixs66qk4sVpGsm7z1jE", 0.016)  # (m/0'/0'/1')
+        self.sendtodestination("X9cJjFcS69rs1JzgA4n4JbAkvcJCyEaukj", 0.032)  # (m/0'/0'/1500')
+        self.sendtodestination("WwvpzoeUWhBkjv634MMTPZiszXLu4tSkoQ", 0.064)  # (m/0'/0'/0)
+        self.sendtodestination("WtxMefTraNiBSFR7pnbKHbAVpS2vz3na2v", 0.128)  # (m/0'/0'/1)
+        self.sendtodestination("Ws9Zmc4Wso14PbrWJMW2GfE511Pou2h4TG", 0.256)  # (m/0'/0'/1500)
+        self.sendtodestination("WqdfpypvuwVAFVejHsh1SuzjS8ebiVU8sg", 0.512)  # (m/1/1/0')
+        self.sendtodestination("WnH1PJNaQDeJKm4op1aZR1KJBNraWu6ei6", 1.024)  # (m/1/1/1')
+        self.sendtodestination("WvPnB9z6JhsN7GBoyLei9uMqVxXyRBGdZm", 2.048)  # (m/1/1/1500')
+        self.sendtodestination("X1AANTZHsevUjV1DvQh1WdtQh9GnZQVB7j", 4.096)  # (m/1/1/0)
+        self.sendtodestination("X5JoW6hUAL2QqHyEyuhbtrrnbPkNg42Wss", 8.192)  # (m/1/1/1)
+        self.sendtodestination("WvtpRniWS8s2ur9CWZvJWwQfSVyqueZBPe", 16.384)  # (m/1/1/1500)
 
         self.generate(self.nodes[0], 1)
 
@@ -125,7 +125,7 @@ class ScantxoutsetTest(BitcoinTestFramework):
 
         # Check that the blockhash and confirmations fields are correct
         self.generate(self.nodes[0], 2)
-        unspent = self.nodes[0].scantxoutset("start", ["addr(mpQ8rokAhp1TAtJQR6F6TaUmjAWkAWYYBq)"])["unspents"][0]
+        unspent = self.nodes[0].scantxoutset("start", ["addr(WvtpRniWS8s2ur9CWZvJWwQfSVyqueZBPe)"])["unspents"][0]
         blockhash = self.nodes[0].getblockhash(info["height"])
         assert_equal(unspent["height"], info["height"])
         assert_equal(unspent["blockhash"], blockhash)
