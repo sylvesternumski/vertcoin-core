@@ -14,6 +14,8 @@
 #include <consensus/consensus.h>
 #include <consensus/validation.h>
 #include <crypto/hex_base.h>
+#include <crypto/verthash.h>
+#include <crypto/verthash_datfile.h>
 #include <dbwrapper.h>
 #include <init.h>
 #include <interfaces/chain.h>
@@ -240,6 +242,21 @@ BasicTestingSetup::BasicTestingSetup(const ChainType chainType, TestOpts opts)
     m_node.ecc_context = std::make_unique<ECC_Context>();
     SetupEnvironment();
 
+    if (!Verthash::IsLoaded()) {
+        const fs::path test_verthash{fs::temp_directory_path() / "vertcoin-test-verthash.dat"};
+        if (!fs::exists(test_verthash)) {
+            while (util::LockDirectory(fs::temp_directory_path(), ".vertcoin-test-verthash.lock") != util::LockResult::Success) {
+                std::this_thread::sleep_for(100ms);
+            }
+            if (!fs::exists(test_verthash)) {
+                Assert(VerthashDatFile::CreateMiningDataFile(/*in_ram=*/false, test_verthash));
+            }
+            UnlockDirectory(fs::temp_directory_path(), ".vertcoin-test-verthash.lock");
+            fs::remove(fs::temp_directory_path() / ".vertcoin-test-verthash.lock");
+        }
+        Assert(Verthash::MapDatFile(test_verthash));
+    }
+
     m_node.chain = interfaces::MakeChain(m_node);
     static bool noui_connected = false;
     if (!noui_connected) {
@@ -428,7 +445,7 @@ TestChain100Setup::TestChain100Setup(
         LOCK(::cs_main);
         assert(
             m_node.chainman->ActiveChain().Tip()->GetBlockHash().ToString() ==
-            "0ee6e270d6594249e548110619f7bd690695beb219b915da4a2e84e2b61ed60f");
+            "3be19bd035bd24466f3f87da008ec8c94bce7d936b1d0adb65d90d17fa84fda8");
     }
 }
 
@@ -461,7 +478,8 @@ CBlock TestChain100Setup::CreateBlock(
     }
     RegenerateCommitments(block, *Assert(m_node.chainman));
 
-    while (!CheckProofOfWork(block.GetHash(), block.nBits, m_node.chainman->GetConsensus())) ++block.nNonce;
+    const int height{WITH_LOCK(::cs_main, return m_node.chainman->ActiveChain().Height() + 1;)};
+    while (!CheckProofOfWork(block.GetPoWHash(height), block.nBits, m_node.chainman->GetConsensus())) ++block.nNonce;
 
     return block;
 }

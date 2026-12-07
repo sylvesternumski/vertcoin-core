@@ -28,6 +28,7 @@ using namespace util::hex_literals;
 static const CAmount low_fee_amt{200};
 
 struct TxPackageTest : TestChain100Setup {
+    TxPackageTest() : TestChain100Setup(ChainType::REGTEST, {.extra_args = {"-minrelaytxfee=0.000001", "-incrementalrelayfee=0.000001"}}) {}
 // Create placeholder transactions that have no meaning.
 inline CTransactionRef create_placeholder_tx(size_t num_inputs, size_t num_outputs)
 {
