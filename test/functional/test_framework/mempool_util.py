@@ -30,9 +30,9 @@ from .wallet import (
 )
 
 # Default for -minrelaytxfee in sat/kvB
-DEFAULT_MIN_RELAY_TX_FEE = 100
+DEFAULT_MIN_RELAY_TX_FEE = 100000
 # Default for -incrementalrelayfee in sat/kvB
-DEFAULT_INCREMENTAL_RELAY_FEE = 100
+DEFAULT_INCREMENTAL_RELAY_FEE = 1000
 DEFAULT_CLUSTER_LIMIT = 64
 DEFAULT_CLUSTER_SIZE_LIMIT_KVB = 101
 
@@ -95,8 +95,10 @@ def fill_mempool(test_framework, node, *, tx_sync_fun=None):
     # Increase the tx fee rate to give the subsequent transactions a higher priority in the mempool
     # The tx has an approx. vsize of 65k, i.e. multiplying the previous fee rate (in sats/kvB)
     # by 130 should result in a fee that corresponds to 2x of that fee rate
-    base_fee = minrelayfee * 130
-    batch_fees = [(i + 1) * base_fee for i in range(num_of_batches)]
+    from decimal import Decimal
+    base_fee = minrelayfee * 70
+    step = min(minrelayfee * 65, Decimal("0.001"))
+    batch_fees = [base_fee + i * step for i in range(num_of_batches)]
 
     test_framework.log.debug("Fill up the mempool with txs with higher fee rate")
     for fee in batch_fees[:-3]:

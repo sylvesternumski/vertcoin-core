@@ -963,7 +963,8 @@ class BitcoinTestFramework(metaclass=BitcoinTestMetaClass):
 
             cache_path = cache_node_dir / self.chain
 
-            (cache_path / "wallets").rmdir()  # Do not cache empty wallets dir
+            if (cache_path / "wallets").exists():
+                (cache_path / "wallets").rmdir()  # Do not cache empty wallets dir
             shutil.rmtree(cache_path / "fees")  # Do not cache fees dat files
             for entry in cache_path.iterdir():
                 if entry.name not in ["chainstate", "blocks", "indexes"]:  # Only keep indexes, chainstate and blocks folders

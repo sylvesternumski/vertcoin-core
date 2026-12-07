@@ -43,7 +43,7 @@ MAX_BLOOM_FILTER_SIZE = 36000
 MAX_BLOOM_HASH_FUNCS = 50
 
 COIN = 100000000  # 1 btc in satoshis
-MAX_MONEY = 21000000 * COIN
+MAX_MONEY = 84000000 * COIN
 
 MAX_BIP125_RBF_SEQUENCE = 0xfffffffd  # Sequence number that is rbf-opt-in (BIP 125) and csv-opt-out (BIP 68)
 MAX_SEQUENCE_NONFINAL = 0xfffffffe  # Sequence number that is csv-opt-out (BIP 68)
@@ -89,9 +89,9 @@ TX_MIN_STANDARD_VERSION = 1
 TX_MAX_STANDARD_VERSION = 3
 
 MAGIC_BYTES = {
-    "mainnet": b"\xf9\xbe\xb4\xd9",
+    "mainnet": b"\xfa\xbf\xb5\xda",
     "testnet4": b"\x1c\x16\x3f\x28",
-    "regtest": b"\xfa\xbf\xb5\xda",
+    "regtest": b"\xfa\xbe\xb5\xdb",
     "signet": b"\x0a\x03\xcf\x40",
 }
 
@@ -850,7 +850,7 @@ class CBlock(CBlockHeader):
 
     def is_valid(self):
         target = uint256_from_compact(self.nBits)
-        if self.hash_int > target:
+        if self._verthash_int() > target:
             return False
         for tx in self.vtx:
             if not tx.is_valid():
@@ -859,9 +859,47 @@ class CBlock(CBlockHeader):
             return False
         return True
 
+    def _verthash_int(self):
+        import hashlib
+        import mmap
+        import os
+        import struct
+        import tempfile
+        dat_path = os.path.join(tempfile.gettempdir(), "vertcoin-test-verthash.dat")
+        if not os.path.exists(dat_path):
+            return self.hash_int
+        mm = getattr(CBlock, "_verthash_mmap", None)
+        if mm is None:
+            f = open(dat_path, "rb")
+            mm = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
+            CBlock._verthash_file = f
+            CBlock._verthash_mmap = mm
+        hdr = bytearray(CBlockHeader.serialize(self)[:80])
+        p1 = list(struct.unpack("<8I", hashlib.sha3_256(hdr).digest()))
+        p0 = bytearray()
+        for _ in range(8):
+            hdr[0] = (hdr[0] + 1) & 0xff
+            p0.extend(hashlib.sha3_512(hdr).digest())
+        p0_32 = list(struct.unpack("<128I", p0))
+        seek_indexes = []
+        for _ in range(32):
+            seek_indexes.extend(p0_32)
+            p0_32 = [((v << 1) | (v >> 31)) & 0xffffffff for v in p0_32]
+        mdiv = ((len(mm) - 32) // 16) + 1
+        acc = 0x811c9dc5
+        unpack_from = struct.Struct("<8I").unpack_from
+        for idx in seek_indexes:
+            off = (((idx ^ acc) * 0x1000193) & 0xffffffff) % mdiv * 16
+            vals = unpack_from(mm, off)
+            for j in range(8):
+                v = vals[j]
+                p1[j] = ((p1[j] ^ v) * 0x1000193) & 0xffffffff
+                acc = ((acc ^ v) * 0x1000193) & 0xffffffff
+        return int.from_bytes(struct.pack("<8I", *p1), "little")
+
     def solve(self):
         target = uint256_from_compact(self.nBits)
-        while self.hash_int > target:
+        while self._verthash_int() > target:
             self.nNonce += 1
 
     # Calculate the block weight using witness and non-witness
