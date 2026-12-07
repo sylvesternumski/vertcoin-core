@@ -22,6 +22,7 @@ public:
      *  (in_ram) or through a memory map of the file. With in_ram, the generated data is
      *  handed to Verthash, which then needs no LoadInRam. Returns false if it couldn't be written. */
     static bool CreateMiningDataFile(bool in_ram);
+    static bool CreateMiningDataFile(bool in_ram, const fs::path& targetFile);
     static void DeleteMiningDataFile();
 private:
     static RecursiveMutex cs_Datfile;

@@ -28,6 +28,7 @@ public:
     /** Maps the datafile read-only instead of loading it, so the OS can page it out.
      *  Returns false if it couldn't be mapped; Hash then reads the file instead. */
     static bool MapDatFile();
+    static bool MapDatFile(const fs::path& dataFile);
     /** Takes ownership of data, allocated with malloc, as the datafile in RAM. */
     static void SetDatFile(unsigned char* data, size_t size);
     /** Frees or unmaps the datafile. */

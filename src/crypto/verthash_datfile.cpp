@@ -19,9 +19,13 @@
 
 #ifdef WIN32
 #include <io.h>
+#include <process.h>
 #include <windows.h>
 #else
+#include <fcntl.h>
+#include <sys/file.h>
 #include <sys/mman.h>
+#include <unistd.h>
 #endif
 
 #define NODE_SIZE 32
@@ -326,6 +330,10 @@ void VerthashDatFile::DeleteMiningDataFile() {
 }
 
 bool VerthashDatFile::CreateMiningDataFile(bool in_ram) {
+    return CreateMiningDataFile(in_ram, gArgs.GetDataDirNet() / "verthash.dat");
+}
+
+bool VerthashDatFile::CreateMiningDataFile(bool in_ram, const fs::path& targetFile) {
     TRY_LOCK(cs_Datfile, lockDatfile);
     if (!lockDatfile)
     {
@@ -333,18 +341,44 @@ bool VerthashDatFile::CreateMiningDataFile(bool in_ram) {
         return true;
     }
 
-    const fs::path targetFile{gArgs.GetDataDirNet() / "verthash.dat"};
     if (fs::exists(targetFile)) {
         return true;
     }
 
+#ifndef WIN32
+    // Serialize cross-process generation (e.g., parallel ctest) on the same target path.
+    fs::path lockFile{targetFile};
+    lockFile += ".lock";
+    struct LockGuard {
+        int fd{-1};
+        ~LockGuard() {
+            if (fd != -1) {
+                flock(fd, LOCK_UN);
+                close(fd);
+            }
+        }
+    } fileLock;
+    fileLock.fd = open(fs::PathToString(lockFile).c_str(), O_CREAT | O_RDWR, 0600);
+    if (fileLock.fd != -1) {
+        flock(fileLock.fd, LOCK_EX);
+        if (fs::exists(targetFile)) {
+            return true;
+        }
+    }
+#endif
+
     // Generate into a temporary file and rename it when complete, so an interrupted
     // generation never leaves a partial datafile behind.
-    const fs::path tmpFile{gArgs.GetDataDirNet() / "verthash.dat.tmp"};
+    fs::path tmpFile{targetFile};
+#ifdef WIN32
+    tmpFile += ".tmp." + std::to_string(_getpid());
+#else
+    tmpFile += ".tmp." + std::to_string(getpid());
+#endif
     LogInfo("Starting Proof-of-Space datafile generation at %s.\n", fs::PathToString(targetFile));
     const auto start{SteadyClock::now()};
 
-    if (!CheckDiskSpace(gArgs.GetDataDirNet(), DatFileSize())) {
+    if (!CheckDiskSpace(targetFile.parent_path(), DatFileSize())) {
         LogError("Not enough disk space for the Verthash datafile at %s\n", fs::PathToString(targetFile));
         return false;
     }

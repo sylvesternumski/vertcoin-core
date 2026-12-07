@@ -89,7 +89,10 @@ void Verthash::LoadInRam() {
 }
 
 bool Verthash::MapDatFile() {
-    const fs::path dataFile{gArgs.GetDataDirNet() / "verthash.dat"};
+    return MapDatFile(gArgs.GetDataDirNet() / "verthash.dat");
+}
+
+bool Verthash::MapDatFile(const fs::path& dataFile) {
     Unload();
     std::error_code ec;
     const uintmax_t size = fs::file_size(dataFile, ec);

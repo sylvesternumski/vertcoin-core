@@ -590,7 +590,27 @@ public:
             {0, uint256{"2399c0b047ebbbd1650d66867206c97317027b1a1932bc6fc17ce833dc4a85ce"}},
         };
 
-        m_assumeutxo_data = {};
+        m_assumeutxo_data = {
+            {   // For use by unit tests
+                .height = 110,
+                .hash_serialized = AssumeutxoHash{uint256{"86e9a1205b418b16dde3a18a78c730e30137e28466bda5dbf6b33ab8fc05447c"}},
+                .m_chain_tx_count = 111,
+                .blockhash = uint256{"ae50049786b4f45cef038773b756c09949f0de4d7a65e4a806d22bf493fa6411"},
+            },
+            {   // For use by fuzz target utxo_snapshot
+                .height = 200,
+                .hash_serialized = AssumeutxoHash{uint256{"17dcc016d188d16068907cdeb38b75691a118d43053b8cd6a25969419381d13a"}},
+                .m_chain_tx_count = 201,
+                .blockhash = uint256{"0000000000000000000000000000000000000000000000000000000000000200"},
+            },
+            {
+                // For use by test/functional/feature_assumeutxo.py and test/functional/tool_bitcoin_chainstate.py
+                .height = 299,
+                .hash_serialized = AssumeutxoHash{uint256{"106b2c56233e378a824cf0d5ff2be42ed32c72f1605c9be288d00942908a40ac"}},
+                .m_chain_tx_count = 334,
+                .blockhash = uint256{"4f7c0821e409f9f42b7e943e19309df87a7ba023425f7c2a872b4b76e237319a"},
+            },
+        };
 
         chainTxData = ChainTxData{
             .nTime = 0,
