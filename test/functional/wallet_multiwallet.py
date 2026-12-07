@@ -58,6 +58,14 @@ class MultiWalletTest(BitcoinTestFramework):
     def skip_test_if_missing_module(self):
         self.skip_if_no_wallet()
 
+    def setup_nodes(self):
+        self.add_nodes(self.num_nodes, self.extra_args)
+        os.makedirs(wallet_dir(self.nodes[0]), exist_ok=True)
+        os.makedirs(wallet_dir(self.nodes[1]), exist_ok=True)
+        self.start_nodes()
+        if self.uses_wallet:
+            self.import_deterministic_coinbase_privkeys()
+
     def wallet_file(self, node, name):
         if name == self.default_wallet_name:
             return wallet_dir(node, self.default_wallet_name, self.wallet_data_filename)

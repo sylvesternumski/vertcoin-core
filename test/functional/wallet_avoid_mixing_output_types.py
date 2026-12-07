@@ -114,10 +114,16 @@ class AddressInputTypeGrouping(BitcoinTestFramework):
         self.extra_args = [
             [
                 "-addresstype=bech32",
+                "-minrelaytxfee=0.00001",
+                "-mintxfee=0.00001",
+                "-fallbackfee=0.0002",
             ],
             [
                 "-addresstype=p2sh-segwit",
                 "-txindex",
+                "-minrelaytxfee=0.00001",
+                "-mintxfee=0.00001",
+                "-fallbackfee=0.0002",
             ],
         ]
 

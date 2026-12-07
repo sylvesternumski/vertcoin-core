@@ -33,6 +33,7 @@ class SendallTest(BitcoinTestFramework):
         getcontext().prec=10
         self.num_nodes = 1
         self.setup_clean_chain = True
+        self.extra_args = [["-mintxfee=0.00001", "-minrelaytxfee=0.00001", "-fallbackfee=0.0002"]]
 
     def assert_balance_swept_completely(self, tx, balance):
         output_sum = sum([o["value"] for o in tx["decoded"]["vout"]])

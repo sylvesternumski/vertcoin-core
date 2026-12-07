@@ -47,9 +47,8 @@ class WalletFallbackFeeTest(BitcoinTestFramework):
         node.replace_in_config([("fallbackfee=", "#fallbackfee=")])
         self.restart_node(0)
 
-        # Sending a transaction with no -fallbackfee setting fails, since the
-        # default value is 0.
-        self.sending_fails(node)
+        # Vertcoin has a non-zero DEFAULT_FALLBACK_FEE (0.001 VTC/kvB), so sending succeeds without -fallbackfee.
+        self.sending_succeeds(node)
 
         # Sending a tx with explicitly disabled fallback fee fails.
         self.restart_node(0, extra_args=["-fallbackfee=0"])

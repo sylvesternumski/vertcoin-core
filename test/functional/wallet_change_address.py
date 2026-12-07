@@ -19,9 +19,9 @@ class WalletChangeAddressTest(BitcoinTestFramework):
         self.num_nodes = 3
         # discardfee is used to make change outputs less likely in the change_pos test
         self.extra_args = [
-            [],
-            ["-discardfee=1"],
-            ["-avoidpartialspends", "-discardfee=1"]
+            ["-fallbackfee=0.0002", "-minrelaytxfee=0.00001", "-mintxfee=0.00001"],
+            ["-discardfee=1", "-fallbackfee=0.0002", "-minrelaytxfee=0.00001", "-mintxfee=0.00001"],
+            ["-avoidpartialspends", "-discardfee=1", "-fallbackfee=0.0002", "-minrelaytxfee=0.00001", "-mintxfee=0.00001"]
         ]
 
     def skip_test_if_missing_module(self):

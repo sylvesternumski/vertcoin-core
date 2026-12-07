@@ -23,6 +23,7 @@ class ListSinceBlockTest(BitcoinTestFramework):
     def set_test_params(self):
         self.num_nodes = 4
         self.setup_clean_chain = True
+        self.extra_args = [["-minrelaytxfee=0.00001", "-mintxfee=0.00001", "-fallbackfee=0.0002"]] * self.num_nodes
         # whitelist peers to speed up tx relay / mempool sync
         self.noban_tx_relay = True
 

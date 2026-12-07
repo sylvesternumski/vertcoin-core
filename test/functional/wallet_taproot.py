@@ -48,7 +48,7 @@ def compute_taproot_address(pubkey, scripts):
     return output_key_to_p2tr(taproot_construct(pubkey, scripts).output_pubkey)
 
 def compute_raw_taproot_address(pubkey):
-    return encode_segwit_address("bcrt", 1, pubkey)
+    return encode_segwit_address("rvtc", 1, pubkey)
 
 class WalletTaprootTest(BitcoinTestFramework):
     """Test generation and spending of P2TR address outputs."""
@@ -56,7 +56,7 @@ class WalletTaprootTest(BitcoinTestFramework):
     def set_test_params(self):
         self.num_nodes = 2
         self.setup_clean_chain = True
-        self.extra_args = [['-keypool=100'], ['-keypool=100']]
+        self.extra_args = [['-keypool=100', '-mintxfee=0.000001', '-minrelaytxfee=0.000001', '-blockmintxfee=0.000001'], ['-keypool=100', '-mintxfee=0.000001', '-minrelaytxfee=0.000001', '-blockmintxfee=0.000001']]
 
     def skip_test_if_missing_module(self):
         self.skip_if_no_wallet()

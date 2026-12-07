@@ -26,6 +26,7 @@ class WalletMuSigTest(BitcoinTestFramework):
     wallet_num = 0
     def set_test_params(self):
         self.num_nodes = 1
+        self.extra_args = [["-minrelaytxfee=0.0000001", "-mintxfee=0.000001", "-blockmintxfee=0.0000001", "-fallbackfee=0.0002"]]
 
     def skip_test_if_missing_module(self):
         self.skip_if_no_wallet()

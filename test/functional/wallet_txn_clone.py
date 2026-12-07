@@ -19,7 +19,7 @@ from test_framework.messages import (
 class TxnMallTest(BitcoinTestFramework):
     def set_test_params(self):
         self.num_nodes = 3
-        self.extra_args = [[] for i in range(self.num_nodes)]
+        self.extra_args = [["-mintxfee=0.00001", "-minrelaytxfee=0.00001", "-fallbackfee=0.0002"] for i in range(self.num_nodes)]
 
     def skip_test_if_missing_module(self):
         self.skip_if_no_wallet()

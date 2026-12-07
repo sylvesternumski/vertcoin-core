@@ -41,6 +41,8 @@ MISSING_KEYS_WARNING = "Not all private keys provided. Some wallet functionality
 class ImportDescriptorsTest(BitcoinTestFramework):
     def set_test_params(self):
         self.num_nodes = 2
+        self.rpc_timeout = 120
+        self.extra_args = [['-fallbackfee=0.0002', '-minrelaytxfee=0.00001', '-mintxfee=0.00001']] * self.num_nodes
         # whitelist peers to speed up tx relay / mempool sync
         self.noban_tx_relay = True
         self.extra_args = [["-addresstype=legacy"],
@@ -190,8 +192,10 @@ class ImportDescriptorsTest(BitcoinTestFramework):
             conflicting_desc = [{"desc": descsum_create("pkh(" + xpriv + "/1h/*h)"),
             "timestamp": 0, "range": [0, 10000]}]
             num_relevant_blocks = 1000
-            self.generatetoaddress(self.nodes[0], num_relevant_blocks, self.nodes[0].deriveaddresses(slow_desc[0]['desc'], [0, 0])[0])
-            self.generatetoaddress(self.nodes[0], num_relevant_blocks, self.nodes[0].deriveaddresses(conflicting_desc[0]['desc'], [0, 0])[0])
+            for _ in range(40):
+                self.generatetoaddress(self.nodes[0], num_relevant_blocks // 40, self.nodes[0].deriveaddresses(slow_desc[0]['desc'], [0, 0])[0])
+            for _ in range(40):
+                self.generatetoaddress(self.nodes[0], num_relevant_blocks // 40, self.nodes[0].deriveaddresses(conflicting_desc[0]['desc'], [0, 0])[0])
 
             start = threading.Barrier(3)
 
@@ -569,11 +573,11 @@ class ImportDescriptorsTest(BitcoinTestFramework):
         self.log.info('Key ranges should be imported in order')
         xpub = "tpubDAXcJ7s7ZwicqjprRaEWdPoHKrCS215qxGYxpusRLLmJuT69ZSicuGdSfyvyKpvUNYBW1s2U3NSrT6vrCYB9e6nZUEvrqnwXPF8ArTCRXMY"
         addresses = [
-            'bcrt1qtmp74ayg7p24uslctssvjm06q5phz4yrxucgnv', # m/0'/0'/0
-            'bcrt1q8vprchan07gzagd5e6v9wd7azyucksq2xc76k8', # m/0'/0'/1
-            'bcrt1qtuqdtha7zmqgcrr26n2rqxztv5y8rafjp9lulu', # m/0'/0'/2
-            'bcrt1qau64272ymawq26t90md6an0ps99qkrse58m640', # m/0'/0'/3
-            'bcrt1qsg97266hrh6cpmutqen8s4s962aryy77jp0fg0', # m/0'/0'/4
+            'rvtc1qtmp74ayg7p24uslctssvjm06q5phz4yrvu5hcd', # m/0'/0'/0
+            'rvtc1q8vprchan07gzagd5e6v9wd7azyucksq2vcj9ax', # m/0'/0'/1
+            'rvtc1qtuqdtha7zmqgcrr26n2rqxztv5y8rafjt9nr5a', # m/0'/0'/2
+            'rvtc1qau64272ymawq26t90md6an0ps99qkrse78h97w', # m/0'/0'/3
+            'rvtc1qsg97266hrh6cpmutqen8s4s962aryy77cprkrw', # m/0'/0'/4
         ]
 
         self.test_importdesc({'desc': descsum_create('wpkh([80002067/0h/0h]' + xpub + '/*)'),
@@ -666,7 +670,7 @@ class ImportDescriptorsTest(BitcoinTestFramework):
                               },
                              success=True)
         address = w1.getrawchangeaddress('legacy')
-        assert_equal(address, "mpA2Wh9dvZT7yfELq1UnrUmAoc5qCkMetg")
+        assert_equal(address, "Wvei5g7yetJhid58vV9zuqh4WwYvuymrU4")
 
         self.log.info('Check can deactivate active descriptor')
         self.test_importdesc({'desc': descsum_create('pkh([12345678]' + xpub + '/*)'),
@@ -700,9 +704,10 @@ class ImportDescriptorsTest(BitcoinTestFramework):
                      address,
                      solvable=True,
                      ismine=True)
-        txid = w0.sendtoaddress(address, 49.99995540)
+        txid = w0.sendtoaddress(address, 49.9995)
         self.generatetoaddress(self.nodes[0], 6, w0.getnewaddress())
-        tx = wpriv.createrawtransaction([{"txid": txid, "vout": 0}], {w0.getnewaddress(): 49.999})
+        vout = next(o['n'] for o in w0.gettransaction(txid, verbose=True)['decoded']['vout'] if o['value'] > 1)
+        tx = wpriv.createrawtransaction([{"txid": txid, "vout": vout}], {w0.getnewaddress(): 49.999})
         signed_tx = wpriv.signrawtransactionwithwallet(tx)
         w1.sendrawtransaction(signed_tx['hex'])
 
@@ -904,7 +909,7 @@ class ImportDescriptorsTest(BitcoinTestFramework):
         w0.sendtoaddress(addr, 10)
         self.generate(self.nodes[0], 1)
         # It is standard and would relay.
-        txid = wmulti_priv_big.sendtoaddress(w0.getnewaddress(), 9.999)
+        txid = wmulti_priv_big.sendtoaddress(w0.getnewaddress(), 9.99)
         decoded = wmulti_priv_big.gettransaction(txid=txid, verbose=True)['decoded']
         # 20 sigs + dummy + witness script
         assert_equal(len(decoded['vin'][0]['txinwitness']), 22)
@@ -1020,7 +1025,7 @@ class ImportDescriptorsTest(BitcoinTestFramework):
 
         encrypted_wallet.walletpassphrase("passphrase", 99999)
         with concurrent.futures.ThreadPoolExecutor(max_workers=1) as thread:
-            with self.nodes[0].assert_debug_log(expected_msgs=["Rescan started from block 0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206... (slow variant inspecting all blocks)"], timeout=10):
+            with self.nodes[0].assert_debug_log(expected_msgs=[f"Rescan started from block {self.nodes[0].getblockhash(0)}... (slow variant inspecting all blocks)"], timeout=10):
                 importing = thread.submit(encrypted_wallet.importdescriptors, requests=[descriptor])
 
             # Set the passphrase timeout to 1 to test that the wallet remains unlocked during the rescan

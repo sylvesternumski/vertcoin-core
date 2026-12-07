@@ -22,11 +22,11 @@ class WalletGroupTest(BitcoinTestFramework):
         # whitelist peers to speed up tx relay / mempool sync
         self.noban_tx_relay = True
         self.extra_args = [
-            [],
-            [],
-            ["-avoidpartialspends"],
-            ["-maxapsfee=0.00002719"],
-            ["-maxapsfee=0.00002720"],
+            ["-mintxfee=0.00001", "-minrelaytxfee=0.00001", "-consolidatefeerate=0.0001"],
+            ["-mintxfee=0.00001", "-minrelaytxfee=0.00001", "-consolidatefeerate=0.0001"],
+            ["-avoidpartialspends", "-mintxfee=0.00001", "-minrelaytxfee=0.00001", "-consolidatefeerate=0.0001"],
+            ["-maxapsfee=0.00002719", "-mintxfee=0.00001", "-minrelaytxfee=0.00001", "-consolidatefeerate=0.0001"],
+            ["-maxapsfee=0.00002720", "-mintxfee=0.00001", "-minrelaytxfee=0.00001", "-consolidatefeerate=0.0001"],
         ]
 
         self.fee_rate = 20  # apply feerate of 20 sats/vB across all nodes

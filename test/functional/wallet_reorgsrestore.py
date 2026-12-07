@@ -27,6 +27,7 @@ from test_framework.util import (
 class ReorgsRestoreTest(BitcoinTestFramework):
     def set_test_params(self):
         self.num_nodes = 3
+        self.extra_args = [["-minrelaytxfee=0.00001", "-mintxfee=0.00001", "-fallbackfee=0.0002"]] * self.num_nodes
 
     def skip_test_if_missing_module(self):
         self.skip_if_no_wallet()

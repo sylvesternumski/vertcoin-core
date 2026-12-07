@@ -17,6 +17,7 @@ class UnconfirmedInputTest(BitcoinTestFramework):
         getcontext().prec=9
         self.setup_clean_chain = True
         self.num_nodes = 1
+        self.extra_args = [["-mintxfee=0.000001", "-minrelaytxfee=0.000001", "-blockmintxfee=0.000001", "-fallbackfee=0.0002", "-consolidatefeerate=0.0001"]]
 
     def setup_and_fund_wallet(self, walletname):
         self.nodes[0].createwallet(walletname)

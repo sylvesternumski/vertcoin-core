@@ -70,6 +70,7 @@ class WalletV3Test(BitcoinTestFramework):
         getcontext().prec=10
         self.num_nodes = 1
         self.setup_clean_chain = True
+        self.extra_args = [["-minrelaytxfee=0.00001", "-mintxfee=0.00001", "-fallbackfee=0.0002"]]
 
     def send_tx(self, from_wallet, inputs, outputs, version):
         raw_tx = from_wallet.createrawtransaction(inputs=inputs, outputs=outputs, version=version)

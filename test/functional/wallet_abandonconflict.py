@@ -23,7 +23,7 @@ from test_framework.util import (
 class AbandonConflictTest(BitcoinTestFramework):
     def set_test_params(self):
         self.num_nodes = 2
-        self.extra_args = [["-minrelaytxfee=0.00001"], []]
+        self.extra_args = [["-minrelaytxfee=0.00001", "-mintxfee=0.00001", "-fallbackfee=0.0002"]] * 2
         # whitelist peers to speed up tx relay / mempool sync
         self.noban_tx_relay = True
 

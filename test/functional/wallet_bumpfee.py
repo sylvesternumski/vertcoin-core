@@ -59,6 +59,9 @@ class BumpFeeTest(BitcoinTestFramework):
         self.noban_tx_relay = True
         self.extra_args = [[
             "-mintxfee=0.00002",
+            "-minrelaytxfee=0.00001",
+            "-incrementalrelayfee=0.000001",
+            "-fallbackfee=0.0002",
             "-addresstype=bech32",
         ] for i in range(self.num_nodes)]
 
@@ -80,11 +83,11 @@ class BumpFeeTest(BitcoinTestFramework):
         # fund rbf node with 10 coins of 0.001 btc (100,000 satoshis)
         self.log.info("Mining blocks...")
         self.generate(peer_node, 110)
-        for _ in range(25):
+        for _ in range(35):
             peer_node.sendtoaddress(rbf_node_address, 0.001)
         self.sync_all()
         self.generate(peer_node, 1)
-        assert_equal(rbf_node.getbalance(), Decimal("0.025"))
+        assert_equal(rbf_node.getbalance(), Decimal("0.035"))
 
         self.log.info("Running tests")
         dest_address = peer_node.getnewaddress()
@@ -448,7 +451,7 @@ def test_bumpfee_with_abandoned_descendant_succeeds(self, rbf_node, rbf_node_add
     assert child_id in rbf_node.getrawmempool()
 
     # Restart the node with higher min relay fee so the descendant tx is no longer in mempool so that we can abandon it
-    self.restart_node(1, ['-minrelaytxfee=0.00005'] + self.extra_args[1])
+    self.restart_node(1, self.extra_args[1] + ['-minrelaytxfee=0.00005'])
     rbf_node.walletpassphrase(WALLET_PASSPHRASE, WALLET_PASSPHRASE_TIMEOUT)
     self.connect_nodes(1, 0)
     assert parent_id in rbf_node.getrawmempool()
