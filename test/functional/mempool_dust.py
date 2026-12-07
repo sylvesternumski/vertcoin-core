@@ -40,7 +40,7 @@ DUST_RELAY_TX_FEE = 3000  # default setting [sat/kvB]
 class DustRelayFeeTest(BitcoinTestFramework):
     def set_test_params(self):
         self.num_nodes = 1
-        self.extra_args = [['-permitbaremultisig']]
+        self.extra_args = [['-permitbaremultisig', '-minrelaytxfee=0']]
 
     def test_dust_output(self, node: TestNode, dust_relay_fee: Decimal,
                          output_script: CScript, type_desc: str) -> None:
@@ -74,7 +74,7 @@ class DustRelayFeeTest(BitcoinTestFramework):
     def test_dustrelay(self):
         self.log.info("Test that small outputs are acceptable when dust relay rate is set to 0 that would otherwise trigger ephemeral dust rules")
 
-        self.restart_node(0, extra_args=["-dustrelayfee=0"])
+        self.restart_node(0, extra_args=["-dustrelayfee=0", "-minrelaytxfee=0"])
 
         assert_equal(self.nodes[0].getrawmempool(), [])
 
@@ -95,7 +95,7 @@ class DustRelayFeeTest(BitcoinTestFramework):
         assert_equal(len(mempool_entries), 2)
 
         # Wipe extra arg to reset dust relay
-        self.restart_node(0, extra_args=[])
+        self.restart_node(0, extra_args=["-permitbaremultisig", "-minrelaytxfee=0"])
 
         assert_equal(self.nodes[0].getrawmempool(), [])
 
@@ -132,7 +132,7 @@ class DustRelayFeeTest(BitcoinTestFramework):
             else:
                 dust_parameter = f"-dustrelayfee={dustfee_btc_kvb:.8f}"
                 self.log.info(f"Test dust limit setting {dust_parameter} ({dustfee_sat_kvb} sat/kvB)...")
-                self.restart_node(0, extra_args=[dust_parameter, "-permitbaremultisig"])
+                self.restart_node(0, extra_args=[dust_parameter, "-permitbaremultisig", "-minrelaytxfee=0"])
 
             for output_script, description in output_scripts:
                 self.test_dust_output(self.nodes[0], dustfee_btc_kvb, output_script, description)

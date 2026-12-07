@@ -34,6 +34,8 @@ class PackageRBFTest(BitcoinTestFramework):
         # Required for fill_mempool()
         self.extra_args = [[
             "-maxmempool=5",
+            "-minrelaytxfee=0.000001",
+            "-incrementalrelayfee=0.000001",
         ]] * self.num_nodes
 
     def assert_mempool_contents(self, expected=None):

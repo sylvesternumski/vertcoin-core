@@ -31,6 +31,8 @@ class MempoolLimitTest(BitcoinTestFramework):
         self.num_nodes = 1
         self.extra_args = [[
             "-maxmempool=5",
+            "-minrelaytxfee=0.00001",
+            "-incrementalrelayfee=0.000001",
         ]]
 
     def test_mid_package_eviction_success(self):

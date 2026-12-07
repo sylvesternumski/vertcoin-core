@@ -28,10 +28,10 @@ class DataCarrierTest(BitcoinTestFramework):
     def set_test_params(self):
         self.num_nodes = 4
         self.extra_args = [
-            [], # default is uncapped
-            ["-datacarrier=0"], # no relay of datacarrier
-            ["-datacarrier=1", f"-datacarriersize={CUSTOM_DATACARRIER_ARG}"],
-            ["-datacarrier=1", "-datacarriersize=2"],
+            ["-minrelaytxfee=0.000001"], # default is uncapped
+            ["-datacarrier=0", "-minrelaytxfee=0.000001"], # no relay of datacarrier
+            ["-datacarrier=1", f"-datacarriersize={CUSTOM_DATACARRIER_ARG}", "-minrelaytxfee=0.000001"],
+            ["-datacarrier=1", "-datacarriersize=2", "-minrelaytxfee=0.000001"],
         ]
 
     def test_null_data_transaction(self, node: TestNode, data, success: bool) -> None:

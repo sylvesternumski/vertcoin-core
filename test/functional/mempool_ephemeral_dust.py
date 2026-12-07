@@ -28,6 +28,7 @@ class EphemeralDustTest(BitcoinTestFramework):
     def set_test_params(self):
         # Mempools should match via 1P1C p2p relay
         self.num_nodes = 2
+        self.extra_args = [["-minrelaytxfee=0.000001", "-incrementalrelayfee=0.000001"]] * self.num_nodes
 
         # Don't test trickling logic
         self.noban_tx_relay = True
@@ -211,8 +212,8 @@ class EphemeralDustTest(BitcoinTestFramework):
             test_res = self.nodes[0].testmempoolaccept([dusty_tx["hex"]])
             assert test_res[0]["allowed"]
 
-        self.restart_node(0, extra_args=[])
-        self.restart_node(1, extra_args=[])
+        self.restart_node(0, extra_args=self.extra_args[0])
+        self.restart_node(1, extra_args=self.extra_args[1])
         self.connect_nodes(0, 1)
         assert_mempool_contents(self, self.nodes[0], expected=[])
 
@@ -238,7 +239,7 @@ class EphemeralDustTest(BitcoinTestFramework):
         assert_mempool_contents(self, self.nodes[0], expected=[dusty_tx["tx"], sweep_tx["tx"]])
 
         # Doesn't spend in-mempool dust output from parent
-        unspent_sweep_tx = self.wallet.create_self_transfer_multi(fee_per_output=2000, utxos_to_spend=[dusty_tx["new_utxos"][0]], version=3)
+        unspent_sweep_tx = self.wallet.create_self_transfer_multi(fee_per_output=25000, utxos_to_spend=[dusty_tx["new_utxos"][0]], version=3)
         assert_greater_than(unspent_sweep_tx["fee"], sweep_tx["fee"])
         res = self.nodes[0].submitpackage([dusty_tx["hex"], unspent_sweep_tx["hex"]])
         assert_equal(res["tx-results"][unspent_sweep_tx["wtxid"]]["error"], f"missing-ephemeral-spends, tx {unspent_sweep_tx['txid']} (wtxid={unspent_sweep_tx['wtxid']}) did not spend parent's ephemeral dust")
@@ -246,7 +247,7 @@ class EphemeralDustTest(BitcoinTestFramework):
         assert_mempool_contents(self, self.nodes[0], expected=[dusty_tx["tx"], sweep_tx["tx"]])
 
         # Spend works with dust spent
-        sweep_tx_2 = self.wallet.create_self_transfer_multi(fee_per_output=2000, utxos_to_spend=dusty_tx["new_utxos"], version=3)
+        sweep_tx_2 = self.wallet.create_self_transfer_multi(fee_per_output=25000, utxos_to_spend=dusty_tx["new_utxos"], version=3)
         assert_not_equal(sweep_tx["hex"], sweep_tx_2["hex"])
         res = self.nodes[0].submitpackage([dusty_tx["hex"], sweep_tx_2["hex"]])
         assert_equal(res["package_msg"], "success")
@@ -294,7 +295,7 @@ class EphemeralDustTest(BitcoinTestFramework):
         unsponsor_tx = self.wallet.create_self_transfer_multi(
             utxos_to_spend=[sponsor_coin],
             num_outputs=1,
-            fee_per_output=2000,
+            fee_per_output=25000,
             version=3
         )
         self.nodes[0].sendrawtransaction(unsponsor_tx["hex"])
@@ -472,8 +473,8 @@ class EphemeralDustTest(BitcoinTestFramework):
 
         # Other topology tests (e.g., grandparents and parents both with dust) require relaxation of submitpackage topology
 
-        self.restart_node(0, extra_args=[])
-        self.restart_node(1, extra_args=[])
+        self.restart_node(0, extra_args=self.extra_args[0])
+        self.restart_node(1, extra_args=self.extra_args[1])
         self.connect_nodes(0, 1)
 
         assert_equal(self.nodes[0].getrawmempool(), [])

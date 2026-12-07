@@ -28,7 +28,7 @@ class ReplaceByFeeTest(BitcoinTestFramework):
     def set_test_params(self):
         self.num_nodes = 2
         self.uses_wallet = None
-        self.extra_args = [["-deprecatedrpc=fullrbf", "-deprecatedrpc=bip125"], []]
+        self.extra_args = [["-deprecatedrpc=fullrbf", "-deprecatedrpc=bip125", "-minrelaytxfee=0.000001", "-incrementalrelayfee=0.000001", "-blockmintxfee=0.000001"], ["-minrelaytxfee=0.000001", "-incrementalrelayfee=0.000001", "-blockmintxfee=0.000001"]]
 
     def run_test(self):
         self.wallet = MiniWallet(self.nodes[0])

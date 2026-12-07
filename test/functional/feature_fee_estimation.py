@@ -167,9 +167,9 @@ class EstimateFeeTest(BitcoinTestFramework):
         # whitelist peers to speed up tx relay / mempool sync
         self.noban_tx_relay = True
         self.extra_args = [
-            [],
-            ["-blockmaxweight=72000"],
-            ["-blockmaxweight=36000"],
+            ["-minrelaytxfee=0.000001", "-blockmintxfee=0.000001"],
+            ["-blockmaxweight=72000", "-minrelaytxfee=0.000001", "-blockmintxfee=0.000001"],
+            ["-blockmaxweight=36000", "-minrelaytxfee=0.000001", "-blockmintxfee=0.000001"],
         ]
 
     def setup_network(self):
@@ -470,7 +470,7 @@ class EstimateFeeTest(BitcoinTestFramework):
         os.utime(fee_dat, (last_modified_time, last_modified_time))
 
         # Restart node with -acceptstalefeeestimates option to ensure block policy estimator file is read
-        self.start_node(0,extra_args=["-acceptstalefeeestimates"])
+        self.start_node(0, extra_args=["-acceptstalefeeestimates", "-minrelaytxfee=0.000001", "-blockmintxfee=0.000001"])
         assert_equal(self.nodes[0].estimatesmartfee(1, "economical", {"fee_rate_estimator": "block_policy"})["feerate"], fee_rate)
 
     def clear_estimates(self):
@@ -530,7 +530,8 @@ class EstimateFeeTest(BitcoinTestFramework):
         for i in range(6):
             self.broadcast_and_maybe_mine(self.nodes[1], feerate_0_5_s_per_vb, TXS_COUNT)
             self.broadcast_and_maybe_mine(self.nodes[1], feerate_1_s_per_vb, TXS_COUNT, 1, self.nodes[2])
-        assert_equal(feerate_0_5_s_per_vb, self.nodes[0].estimatesmartfee(1, "economical", {"fee_rate_estimator": "block_policy"})["feerate"])
+        # Vertcoin's MIN_BUCKET_FEERATE is 1000 sat/kvB, so 0.5 and 1.0 sat/vB share the lowest bucket (avg 0.75 sat/vB).
+        assert_equal(Decimal("0.00000750"), self.nodes[0].estimatesmartfee(1, "economical", {"fee_rate_estimator": "block_policy"})["feerate"])
 
 
     def test_estimatesmartfee_return_mempool_estimates(self):
@@ -767,7 +768,7 @@ class EstimateFeeTest(BitcoinTestFramework):
         self.test_stale_mempool_block_stats_are_rejected_on_load()
 
         self.log.info("Testing that fee estimation is disabled in blocksonly.")
-        self.restart_node(0, ["-blocksonly"])
+        self.restart_node(0, ["-blocksonly", "-minrelaytxfee=0.000001", "-blockmintxfee=0.000001"])
         assert_raises_rpc_error(
             -32603, "Fee estimation disabled", self.nodes[0].estimatesmartfee, 2
         )

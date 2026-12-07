@@ -43,7 +43,7 @@ def cleanup(extra_args=None):
 class MempoolTRUC(BitcoinTestFramework):
     def set_test_params(self):
         self.num_nodes = 1
-        self.extra_args = [[]]
+        self.extra_args = [["-minrelaytxfee=0.000001"]]
         self.setup_clean_chain = True
 
     def check_mempool(self, txids):
